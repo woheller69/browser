@@ -39,7 +39,7 @@ public class RecordAction {
                 || record.getTitle() == null
                 || record.getTitle().trim().isEmpty()
                 || record.getURL() == null
-                || record.getURL().toLowerCase(Locale.getDefault()).trim().isEmpty()
+                || record.getURL().trim().isEmpty()
                 || record.getDesktopMode() == null
                 || record.getJavascript() == null
                 || record.getDomStorage() == null
@@ -49,7 +49,7 @@ public class RecordAction {
 
         ContentValues values = new ContentValues();
         values.put(RecordUnit.COLUMN_TITLE, record.getTitle().trim());
-        values.put(RecordUnit.COLUMN_URL, record.getURL().toLowerCase(Locale.getDefault()).trim());
+        values.put(RecordUnit.COLUMN_URL, record.getURL().trim());
         values.put(RecordUnit.COLUMN_TIME,record.getTime() > 0 ? record.getTime() : System.currentTimeMillis());
         values.put(RecordUnit.COLUMN_ICON_COLOR,record.getIconColor());
         values.put(RecordUnit.COLUMN_DESKTOP_MODE,record.getDesktopMode());

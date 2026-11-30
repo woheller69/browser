@@ -17,8 +17,8 @@ android {
         applicationId "org.woheller69.browser"
         minSdk 29
         targetSdk 35
-        versionCode 3500
-        versionName "3.5"
+        versionCode 3600
+        versionName "3.6"
         multiDexEnabled true
         vectorDrawables.useSupportLibrary = true
     }

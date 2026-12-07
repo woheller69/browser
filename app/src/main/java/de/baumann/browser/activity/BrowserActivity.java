@@ -7,6 +7,8 @@ import android.app.DownloadManager;
 
 import android.app.SearchManager;
 import android.content.BroadcastReceiver;
+import android.content.ClipData;
+import android.content.ClipboardManager;
 import android.content.Context;
 import android.content.Intent;
 import android.content.IntentFilter;
@@ -1463,10 +1465,12 @@ public class BrowserActivity extends AppCompatActivity implements BrowserControl
         GridItem item_03 = new GridItem(0,getString(R.string.main_menu_new_tabOpen),0);
         GridItem item_04 = new GridItem(0,getString(R.string.main_menu_new_tab),0);
         GridItem item_05 = new GridItem(0,getString(R.string.menu_share_link),0);
+        GridItem item_06 = new GridItem(0,getString(R.string.menu_shareClipboard),0);
 
         final List<GridItem> gridList = new LinkedList<>();
 
         gridList.add(gridList.size(), item_05);
+        gridList.add(gridList.size(), item_06);
         gridList.add(gridList.size(), item_03);
         gridList.add(gridList.size(), item_04);
         gridList.add(gridList.size(), item_01);
@@ -1509,6 +1513,8 @@ public class BrowserActivity extends AppCompatActivity implements BrowserControl
                 hideOverview();
             } else if (item.getTitle().equals(getString(R.string.main_menu_new_tab))){
                 addAlbum(getString(R.string.app_name), url, false, null);
+            } else if (item.getTitle().equals(getString(R.string.menu_shareClipboard))){
+                copyLink(url);
             }
         });
     }
@@ -1539,12 +1545,14 @@ public class BrowserActivity extends AppCompatActivity implements BrowserControl
         GridItem item_02 = new GridItem(0, getString(R.string.main_menu_new_tab),  0);
         GridItem item_03 = new GridItem(0, getString(R.string.menu_share_link),  0);
         GridItem item_04 = new GridItem(0, getString(R.string.menu_save_as),  0);
+        GridItem item_05 = new GridItem(0,getString(R.string.menu_shareClipboard),0);
 
         final List<GridItem> gridList = new LinkedList<>();
 
         gridList.add(gridList.size(), item_01);
         gridList.add(gridList.size(), item_02);
         gridList.add(gridList.size(), item_03);
+        gridList.add(gridList.size(), item_05);
         gridList.add(gridList.size(), item_04);
 
         //Removed because downloads do not work without referer in some cases:
@@ -1572,8 +1580,17 @@ public class BrowserActivity extends AppCompatActivity implements BrowserControl
                     DataURIParser dataURIParser= new DataURIParser(url);
                     HelperUnit.saveDataURI(dialog, activity, dataURIParser);
                 } else HelperUnit.saveAs(dialog, activity, url, type==IMAGE_TYPE ? "image/jpeg" : null);
+            } else if (item.getTitle().equals(getString(R.string.menu_shareClipboard))){
+                copyLink(url);
             }
         });
+    }
+
+    private void copyLink (String url) {
+        ClipboardManager clipboard = (ClipboardManager) getSystemService(Context.CLIPBOARD_SERVICE);
+        ClipData clip = ClipData.newPlainText(getString(R.string.app_name), url);
+        clipboard.setPrimaryClip(clip);
+        NinjaToast.show(activity,getString(R.string.toast_copy_successful));
     }
 
     private void shareLink (String title, String url) {
@@ -1848,10 +1865,12 @@ public class BrowserActivity extends AppCompatActivity implements BrowserControl
         GridItem item_03 = new GridItem(0, getString(R.string.menu_delete),  0);
         GridItem item_04 = new GridItem(0, getString(R.string.menu_edit),  0);
         GridItem item_05 = new GridItem(0,getString(R.string.menu_share_link),0);
+        GridItem item_06 = new GridItem(0,getString(R.string.menu_shareClipboard),0);
 
         final List<GridItem> gridList = new LinkedList<>();
 
         gridList.add(gridList.size(), item_05);
+        gridList.add(gridList.size(), item_06);
         gridList.add(gridList.size(), item_01);
         gridList.add(gridList.size(), item_02);
         gridList.add(gridList.size(), item_03);
@@ -1870,13 +1889,16 @@ public class BrowserActivity extends AppCompatActivity implements BrowserControl
                     shareLink("",url);
                     break;
                 case 1:
+                    copyLink(url);
+                    break;
+                case 2:
                     addAlbum(getString(R.string.app_name), url, true, null);
                     hideOverview();
                     break;
-                case 2:
+                case 3:
                     addAlbum(getString(R.string.app_name), url, false, null);
                     break;
-                case 3:
+                case 4:
                     builderSubMenu = new MaterialAlertDialogBuilder(context);
                     builderSubMenu.setMessage(R.string.hint_database);
                     builderSubMenu.setPositiveButton(R.string.app_ok, (dialog2, whichButton) -> {
@@ -1893,7 +1915,7 @@ public class BrowserActivity extends AppCompatActivity implements BrowserControl
                     dialogSubMenu.show();
                     Objects.requireNonNull(dialogSubMenu.getWindow()).setGravity(Gravity.BOTTOM);
                     break;
-                case 4:
+                case 5:
                     Record bookmark = recordList.get(pos);
                     editBookmark(bookmark);
             }
